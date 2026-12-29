@@ -1,0 +1,2311 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width,initial-scale=1"
+        />
+        <title>毛茸茸之家</title>
+        <link
+            rel="stylesheet"
+            href="style.css?v=work55"
+        />
+        <style>
+            /* 领养中心：沿用现有玻璃面板和焦糖色选中态 */
+            .adopt-tools {
+                display: grid;
+                grid-template-columns: 1fr minmax(200px, 28%);
+                gap: 9px 16px;
+                align-items: center;
+                margin-bottom: 15px;
+                padding: 13px 18px;
+            }
+            .adopt-tools .choices {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 5px;
+            }
+            .adopt-tools strong {
+                margin-right: 9px;
+                font-size: 15px;
+            }
+            .adopt-tools button {
+                padding: 6px 16px;
+                border-radius: 30px;
+            }
+            .adopt-count {
+                font-size: 0.88em;
+                font-weight: 600;
+                margin-left: 3px;
+                font-variant-numeric: tabular-nums;
+            }
+            .adopt-tools button[aria-pressed="true"] {
+                background: #78401e;
+                color: white;
+            }
+            .adopt-tools input {
+                grid-column: 2;
+                grid-row: 1/3;
+                border-radius: 24px;
+            }
+            .cover b[data-status],
+            .headline .tag[data-status] {
+                font-weight: 600;
+                border-radius: 18px;
+            }
+            [data-status="待领养"] {
+                background: #ddf1d7 !important;
+                color: #24502e !important;
+            }
+            [data-status="领养中"] {
+                background: #ffe0ba !important;
+                color: #853c08 !important;
+            }
+            [data-status="已领养"] {
+                background: #ecebed !important;
+                color: #46424a !important;
+            }
+            [data-status="暂不开放"] {
+                background: #ffdfdf !important;
+                color: #8d3036 !important;
+            }
+            @media (max-width: 850px) {
+                .adopt-tools {
+                    grid-template-columns: 1fr;
+                    padding: 12px;
+                }
+                .adopt-tools input {
+                    grid-column: 1;
+                    grid-row: auto;
+                }
+                .adopt-tools strong {
+                    width: 100%;
+                }
+                .adopt-tools button {
+                    font-size: 14px;
+                    padding: 5px 9px;
+                }
+            }
+            #app ul > li::before {
+                content: "①";
+                background: transparent;
+                color: #88431c;
+                font: 1.1em/1.45 "Segoe UI Symbol", "Microsoft YaHei", sans-serif;
+                margin-right: .4em;
+                width: 1em;
+            }
+            #app ul > li:nth-child(2)::before { content: "②"; }
+            #app ul > li:nth-child(3)::before { content: "③"; }
+            #app ul > li:nth-child(4)::before { content: "④"; }
+            #app .story-discussion .own-confirm {
+                background: #fff6ed;
+                color: #462714;
+                margin: auto;
+                padding: 24px;
+                border-radius: 16px;
+                width: min(380px,90vw);
+                text-align: center;
+            }
+            .own-confirm::backdrop { background: #24150966; }
+            .own-confirm p { margin: 10px 0 20px; }
+            .own-confirm button { margin: 0 6px; }
+            #app .discussion-meta .own-delete { color: #90381b; }
+            /* 志愿者卷轴只作用于申请页面 */
+            #app .vs-scroll {
+                position: relative;
+                width: min(95%,1240px);
+                margin: 16px auto 48px;
+                padding: 42px 5% 54px;
+                font-size: clamp(16px,1.48vw,22px);
+                color: #392113;
+                background: radial-gradient(ellipse at center,#fffcf7,#fdf6ed 78%,#f7e3cd);
+                box-shadow: inset 0 0 30px #98613e1c, 0 12px 30px #66301e2b;
+            }
+            .vs-scroll::before,.vs-scroll::after {
+                content:"";
+                position:absolute;
+                left:-2.2%;
+                width:104.4%;
+                height:44px;
+                border-radius:14px;
+                background:
+                    linear-gradient(#faead3,#fffaf2 26%,#f3dfc7 73%,#d7b996 95%,#fce8cc) center / 96% 100% no-repeat,
+                    linear-gradient(#d59d64,#efc28d 28%,#a46a33 85%,#dfa469) center / 100% 80% no-repeat;
+                filter:drop-shadow(0 6px 5px #6c371d35);
+            }
+            .vs-scroll::before {top:-12px}
+            .vs-scroll::after {bottom:-10px}
+            .vs-return {display:block;margin:0 -2% 0 auto;color:#653518;font-size:.92em}
+            .vs-heading {display:flex;align-items:center;justify-content:center;gap:3%}
+            .vs-pet {width:16%;fill:none;stroke:#6b3417;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
+            #app .vs-heading h1 {
+                font: bold clamp(28px,4.5vw,66px)/1.25 KaiTi,STKaiti,"Microsoft YaHei",serif;
+                letter-spacing:.04em;
+                color:#4d220e;
+                margin:0;
+            }
+            .vs-heading h1::after {
+                content:"";
+                display:block;
+                margin:6px auto 0;
+                width:52%;
+                height:10px;
+                border-top:5px solid #c88b55;
+                border-radius:50%;
+            }
+            .vs-scroll :is(h1,h2,button) svg {width:1.2em;height:1.1em;color:#ac5e21}
+            .vs-scroll h1 svg {font-size:.58em;vertical-align:top}
+            #app .vs-scroll .vs-hint {text-align:center;margin:0 auto 14px;font-size:.94em}
+            #app .vs-scroll h2 {
+                display:flex;align-items:center;gap:.35em;
+                font-size:1.35em;color:#53290f;letter-spacing:.04em;
+                padding:0 0 .18em;border-bottom:1px solid #c79d76;
+                margin:1em 0 .45em;
+            }
+            #app .vs-scroll h2::before {content:none}
+            .vs-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 6%}
+            .vs-scroll label {display:flex;align-items:center;gap:.65em;min-width:0;margin:0}
+            .vs-fields label span {min-width:5.6em}
+            .vs-fields em {color:#bc311f;font-style:normal}
+            #app .vs-fields input,#app .vs-scroll textarea {
+                display:block;box-sizing:border-box;min-width:0;width:100%;font:inherit;
+                background:transparent;border:0;border-bottom:1px solid #ae8468;
+                padding:.3em .5em;color:#392113;border-radius:0;box-shadow:none;
+            }
+            #app .vs-scroll :is(input,textarea):focus-visible {outline:2px solid #ac6027;outline-offset:2px}
+            .vs-options {display:grid;grid-template-columns:1.4fr repeat(4,1fr);margin:.7em 0;gap:8px}
+            .vs-options strong {font-weight:500}
+            #app .vs-scroll input[type=checkbox] {
+                appearance:auto;width:1.18em;height:1.18em;flex:none;
+                margin:0;accent-color:#a85a22;cursor:pointer;
+            }
+            #app .vs-scroll textarea {
+                line-height:2em;padding:0 .4em;border:0;resize:vertical;min-height:6em;
+                background:repeating-linear-gradient(transparent 0 calc(2em - 1px),#ba9274 calc(2em - 1px) 2em);
+            }
+            #app .vs-promise {margin:1.3em 0;font-size:.93em}
+            #app .vs-scroll .vs-submit {
+                display:flex;align-items:center;justify-content:center;gap:.55em;
+                padding:.4em 2em;margin:0 auto;border-radius:14px;
+                background:linear-gradient(115deg,#b86a2d,#85431c);
+                font-size:1.35em;font-weight:bold;
+            }
+            #app .vs-submit svg {color:white}
+            #app .vs-scroll .vs-submit:hover {background:#853f18}
+            #app .dialog dd {overflow-wrap:anywhere}
+            @media(max-width:780px) {
+                #app .vs-scroll {width:97%;padding:34px 5% 40px}
+                .vs-fields {grid-template-columns:1fr}
+                .vs-options {grid-template-columns:1fr 1fr;gap:12px}
+                .vs-options strong {grid-column:1/-1}
+                .vs-scroll::before,.vs-scroll::after {height:32px}
+                .vs-heading {gap:1%;margin:10px 0}
+                #app .vs-heading h1 {font-size:clamp(21px,5.9vw,32px)}
+                .vs-scroll .vs-pet {width:14%}
+                #app .vs-scroll .vs-hint {font-size:14px}
+            }
+        </style>
+    <style>
+.admin-dashboard{width:100%;padding:24px 0;color:#382317}
+.dashboard-top{display:grid;grid-template-columns:1.55fr 1fr;gap:4%;align-items:start;margin-bottom:26px}
+.dashboard-chart,.dashboard-summary,.dashboard-section{background:transparent;border:0;box-shadow:none;min-width:0}
+.dashboard-heading,.chart-legend,.chart-legend span,.dashboard-section-title,.dashboard-animal,.dashboard-section-title h3{display:flex;align-items:center;gap:16px}
+.dashboard-heading{flex-wrap:wrap;margin-bottom:12px}
+.dashboard-heading h2,.dashboard-section-title h3{margin:0;font-size:1.25em}
+.chart-legend{font-size:.9em}.chart-legend span{gap:6px}.chart-legend i{width:20px;height:3px}
+.legend-orange{background:#ed8526}.legend-green{background:#82af59}
+.dashboard-heading select,.dashboard-total{margin-left:auto;width:auto;border:0;background:transparent;color:inherit;padding:5px}
+.dashboard-svg{display:block;width:100%;height:auto}.dashboard-svg text{fill:#493326;font-size:17px}
+.admin-dashboard table{width:100%;border-collapse:collapse;border:0;background:transparent;text-align:left}
+.admin-dashboard :is(th,td){border:0;border-bottom:1px solid #fff8;padding:8px 14px;vertical-align:middle}
+.admin-dashboard .dashboard-summary-table :is(th,td){text-align:center;border-bottom:1px solid #70482c30;padding:12px}
+.admin-dashboard .dashboard-summary-table :is(th,td):first-child{text-align:left}
+.dashboard-volunteer{padding:20px 10px}.dashboard-section{margin:22px 3% 0}
+.dashboard-section-title{justify-content:space-between;margin-bottom:10px}
+.dashboard-count,.dashboard-pending,.dashboard-waiting{display:inline-block;background:#d9e8c3;color:#41572c;border-radius:7px;padding:5px 12px;font-size:15px;font-weight:400}
+.dashboard-waiting{background:#ffdfbd;color:#87491f}
+.dashboard-more{background:transparent;border:0;color:#83461f;font-weight:600;cursor:pointer}
+.dashboard-table-wrap{overflow:auto}.dashboard-table{min-width:820px;table-layout:fixed}
+.dashboard-table th{background:#ffffff47}.dashboard-table th:first-child{width:29%}
+.dashboard-avatar,.dashboard-rescue-photo{width:48px;height:48px;flex-shrink:0;border-radius:50%;object-fit:cover}
+.dashboard-rescue-photo{width:95px;border-radius:7px}
+.dashboard-action{background:#80431f;color:white;padding:9px 22px;border-radius:9px;border:0;cursor:pointer}
+@media(max-width:950px){.dashboard-top{grid-template-columns:100%;gap:16px}.dashboard-section{margin:20px 0}}
+</style><style>
+#app header{position:relative;z-index:8;overflow:visible}
+#app header .bar,#app header .end{overflow:visible}
+#app header .menu{z-index:9;min-width:160px;pointer-events:auto;top:calc(100% + 6px)}
+#app header .menu a{display:block;text-align:center;color:#493320;padding:10px 12px;text-decoration:none;white-space:nowrap;cursor:pointer;pointer-events:auto}
+#app header .menu a:hover,#app header .menu a:focus{background:#f7e7d7;border-radius:9px}
+</style></head>
+    <body>
+        <div
+            id="app"
+            v-cloak
+        >
+            <div
+                :class="[{landing:page==='首页',signin:home&&page!=='首页',inside:!home},page,mode]"
+                v-cloak
+                @click="more=false"
+            >
+                <div
+                    class="scene"
+                    :class="{blur:!home}"
+                >
+                    <img
+                        v-if="page==='首页'"
+                        v-for="(h,i) in heroes"
+                        :src="img(h)"
+                        :class="{live:i===slide%heroes.length}"
+                    />
+                    <img
+                        v-if="page!=='首页'"
+                        class="live"
+                        :src="img(home?(page==='注册'?4:15):13)"
+                    />
+                </div>
+                <div v-if="page==='个人中心' && u" class="account-scenery" aria-hidden="true">
+                    <img :src="profileCover" alt="" />
+                </div>
+                <header v-if="ready&&!setup">
+                    <div class="bar">
+                        <button
+                            class="logo"
+                            @click="go(nav[0])"
+                        >
+                            <svg
+                                viewBox="0 0 278 53"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.35"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-label="毛茸茸之家"
+                            >
+                                <path
+                                    d="M2 25L47 3 95 25M16 31L16 21 24 27Q29 25 34 27L41 21 42 34C48 54 9 54 16 31M11 34l9 2m-10 4 9-1m27-5-8 2m9 4-8-1M24 33v1m10-1v1m-7 4q2 4 4 0M56 33C55 17 87 19 80 39C76 51 56 49 56 33M60 24C46 19 44 46 55 38M77 24C92 19 94 46 81 38M63 32v1m10-1v1m-8 4q3 5 6 0"
+                                />
+                                <g stroke-width="1.85">
+                                    <path
+                                        d="M131 9Q123 14 111 16M110 25l23-5M107 35l30-7M120 15l-1 23Q119 46 136 42l2-6"
+                                    />
+                                    <path
+                                        id="rong"
+                                        d="M143 15l29-2M151 8l1 11m12-12-2 11M145 23l25-2M150 23l-1 17m16-18-1 24M151 28l12-1m-13 6 13-1m-20 9 30-4"
+                                    />
+                                    <path
+                                        d="M177 15l29-2M185 8l1 11m12-12-2 11M179 23l25-2M184 23l-1 17m16-18-1 24M185 28l12-1m-13 6 13-1m-20 9 30-4M219 9l5 5M212 21l21-2-17 16M209 42l6-7q11 1 22 8M256 7l3 5M245 14l-3 7m3-6 27-1-3 6M248 22l18-2m-11 2-11 9m11-8q11 9 3 22l-5-2m4-16-13 10m15-5-17 11m26-19-8 7 15 10"
+                                    />
+                                </g>
+                            </svg>
+                            <span class="sr">毛茸茸之家</span>
+                        </button>
+                        <button
+                            v-if="home&&page!=='首页'"
+                            @click="go('首页')"
+                        >
+                            ←　返回首页
+                        </button>
+                        <nav v-else>
+                            <button
+                                v-for="n in nav"
+                                :class="{on:active===n}"
+                                @click="go(n)"
+                            >
+                                {{n}}
+                            </button>
+                        </nav>
+                        <div
+                            class="end"
+                            v-if="!me"
+                            v-show="!home||page==='首页'"
+                        >
+                            <button @click="loginPage()">登录</button>
+                            <button
+                                class="glass"
+                                @click="go('注册')"
+                            >
+                                注册
+                            </button>
+                        </div>
+                        <div
+                            class="end"
+                            v-else
+                        >
+                            <button
+                                class="glass" type="button"
+                                @click.stop="more=!more"
+                            >
+                                {{nickname(me)}} ﹀
+                            </button>
+                            <div
+                                class="menu" @click.stop
+                                v-if="more"
+                            >
+                                <button
+                                    v-if="mode!=='用户'"
+                                    @click="publicPage"
+                                >
+                                    返回用户首页
+                                </button>
+                                <button
+                                    v-if="mode==='用户'&&(admin||vol)"
+                                    type="button" @click.stop="desk()"
+                                >
+                                    {{role}}工作台
+                                </button>
+                                <button @click="go('个人中心')">个人中心</button>
+                                <button @click="logout">退出登录</button>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+                <div
+                    class="box connection"
+                    v-if="!ready"
+                >
+                    <h3>{{problem||'正在连接毛茸茸之家…'}}</h3>
+                    <button
+                        class="primary"
+                        v-if="problem"
+                        @click="reloadPage"
+                    >
+                        重新连接
+                    </button>
+                </div>
+                <main v-if="ready">
+                    <section v-if="modal==='join'" class="vs-scroll" aria-labelledby="vs-title">
+                        <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+                            <symbol id="vs-paw" viewBox="0 0 40 36" fill="currentColor">
+                                <ellipse cx="6" cy="13" rx="4" ry="6"/><ellipse cx="15" cy="7" rx="4" ry="6"/>
+                                <ellipse cx="25" cy="7" rx="4" ry="6"/><ellipse cx="34" cy="13" rx="4" ry="6"/>
+                                <path d="M9 24Q20 5 31 24Q37 38 20 33Q3 38 9 24"/>
+                            </symbol>
+                        </svg>
+                        <button class="vs-return" type="button" :disabled="busy" @click="modal='';f={}">← 返回关于我们</button>
+                        <div class="vs-heading">
+                            <svg class="vs-pet" viewBox="0 0 180 112" aria-hidden="true">
+                                <path d="M68 43C30 29 2 61 13 88C21 109 82 107 88 93C94 76 66 75 45 81M63 78Q59 62 69 44Q70 19 85 39L111 37Q125 10 129 42Q154 100 88 92M83 65q5 6 10 0m17-1q5 6 10-1m-22 7q4 5 7-1M71 68l-20-2m19 9-17 1m76-13 21-5m-21 12 21 1m-21 5 16 7"/>
+                                <path stroke="#c88236" d="M145 31l10-18m-4 24 17-10m-13 18 14-2"/>
+                            </svg>
+                            <h1 id="vs-title">志愿者申请表<svg aria-hidden="true"><use href="#vs-paw"/></svg></h1>
+                            <svg class="vs-pet" viewBox="0 0 180 112" aria-hidden="true">
+                                <path d="M47 80Q28 86 31 65Q43 29 83 30Q122 30 143 67Q152 89 128 81L113 54M47 80L59 54M62 65q4-9 10-1m26-1q6-9 10 1M80 70q6-8 12 0q-6 8-12 0M50 92C46 76 73 77 76 91Q76 103 51 99ZM101 92C101 77 127 78 127 93Q126 105 102 99ZM76 96h25M59 99v-4m8 4v-4m44 5v-5m8 4v-4"/>
+                                <path stroke="#c88236" d="M147 37l10-16m-3 22 15-9m-12 18h14"/>
+                            </svg>
+                        </div>
+                        <p class="vs-hint">提交后由管理员审核，结果可在「个人中心 · 志愿申请」查看</p>
+                        <form @submit.prevent="if(!f.slots.length || !f.jobs.length){say('服务时间和服务内容请各选至少一项')}else{f.exp=f.slots.join('、');f.services=f.jobs.join('、');save()}">
+                            <h2><svg aria-hidden="true"><use href="#vs-paw"/></svg>个人信息</h2>
+                            <div class="vs-fields">
+                                <label><span>真实姓名 <em>*</em></span><input autocomplete="name" v-model.trim="f.title" maxlength="40" required placeholder="请输入姓名"></label>
+                                <label><span>联系电话 <em>*</em></span><input type="tel" autocomplete="tel" v-model.trim="f.phone" pattern="1[0-9]{10}" maxlength="11" required placeholder="请输入手机号"></label>
+                                <label><span>年龄 <em>*</em></span><input type="number" v-model.number="f.years" min="1" max="120" required placeholder="请输入年龄"></label>
+                                <label><span>所在地区 <em>*</em></span><input list="vs-areas" v-model.trim="f.area" maxlength="80" required placeholder="请选择或输入所在地区"></label>
+                                <datalist id="vs-areas">
+                                    <option v-for="area in ['朝阳区','南关区','宽城区','二道区','绿园区','双阳区','九台区']" :key="area" :value="area"></option>
+                                </datalist>
+                            </div>
+                            <h2><svg aria-hidden="true"><use href="#vs-paw"/></svg>志愿服务意向</h2>
+                            <div class="vs-options" role="group" aria-label="服务时间">
+                                <strong>服务时间（可多选）</strong>
+                                <label v-for="slot in ['工作日','周末','节假日','时间灵活']" :key="slot">
+                                    <input type="checkbox" :value="slot" v-model="f.slots">{{slot}}
+                                </label>
+                            </div>
+                            <div class="vs-options" role="group" aria-label="服务内容">
+                                <strong>服务内容（可多选）</strong>
+                                <label v-for="job in ['日常喂养','外出救助','物资整理','领养回访']" :key="job">
+                                    <input type="checkbox" :value="job" v-model="f.jobs">{{job}}
+                                </label>
+                            </div>
+                            <h2><svg aria-hidden="true"><use href="#vs-paw"/></svg>个人经历与申请理由</h2>
+                            <textarea v-model.trim="f.body" rows="3" required maxlength="1000" aria-label="个人经历与申请理由" placeholder="可以聊聊你的养宠经历、擅长的事，或想加入我们的原因。"></textarea>
+                            <label class="vs-promise"><input type="checkbox" required v-model="f.agree">我承诺所填信息真实，并愿意遵守救助站的服务规范。</label>
+                            <button type="submit" class="primary vs-submit" :disabled="busy">
+                                <svg aria-hidden="true"><use href="#vs-paw"/></svg>{{busy?'正在提交…':'提交申请'}}
+                            </button>
+                        </form>
+                    </section>
+                    <section
+                        v-else-if="page==='首页'"
+                        class="hero"
+                    >
+                        <h1>
+                            <span class="sr">
+                                让爱
+                                <br />
+                                不再流浪
+                            </span>
+                            <svg
+                                viewBox="33 66 286 150"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2.05"
+                                aria-label="让爱 不再流浪"
+                            >
+                                <path
+                                    d="M49 89l3 3M44 113q17-4 16 0l-6 22 8-4M82 97l-2 37m2-24 11-2m-25 28 35-2M127 84q13-3 25-9m-23 16 3 5m5-8 2 5m12-6-4 6m-26 7-2 9m2-7 37-3-3 6m-28 10 25-3m-13-5q-5 15-17 27m10-11 16-1q-3 11-17 20m1-14q14 13 33 15M61 167l37-3M81 170Q73 184 60 193m20-12-2 23m8-21 13 5M123 164l30-2m-16 3-1 25m-12-14-1 29m2-30 25-2-1 32-3-3m-14-20 12-1m-31 11 50-4M177 167l6 3m-8 11 5 1m-6 18 9-4m19-39 4 3m-16 8 27-3m-16 6-6 11 19-3-4-4m-13 13-7 15m13-15-1 12m8-13q-2 20 15 14M240 164l5 3m-8 11 6 2m-7 18 9-5m17-39 3 3m-11 7-3 41 8-8m-4-33 17-2-1 19-18 2m2-10 11-2m6 16-8 7m-3-5q12 12 28 13"
+                                />
+                                <path
+                                    stroke-width="1.6"
+                                    d="M162 74l3-4m2 8 6-4m-5 9 4 1M43 191l4 3m-7 9 6-2m254-9 4-4m-2 9 7-2m-7 6 4 3"
+                                />
+                            </svg>
+                        </h1>
+                        <div class="line">
+                            <button
+                                class="glass"
+                                @click="go('领养中心')"
+                            >
+                                我要领养
+                            </button>
+                            <button
+                                class="glass"
+                                @click="open('rescue')"
+                            >
+                                我要求助
+                            </button>
+                        </div>
+                        <div class="dots">
+                            <button
+                                v-for="(_,i) in heroes"
+                                :class="{chosen:slide%heroes.length===i}"
+                                @click="slide=i"
+                                :aria-label="'第'+(i+1)+'张'"
+                            ></button>
+                        </div>
+                    </section>
+                    <section
+                        v-else-if="home"
+                        class="login box"
+                    >
+                        <h2>{{setup?'创建首位管理员':page==='登录'?'用户登录':'注册账号'}}</h2>
+                        <p v-if="setup">仅首次启用时设置。后续注册的账号均为普通用户。</p>
+                        <form @submit.prevent="auth()">
+                            <input
+                                v-model="account"
+                                autocomplete="username"
+                                placeholder="请输入用户名"
+                                maxlength="30"
+                                required
+                            />
+                            <input
+                                v-if="page==='注册'"
+                                v-model="phone"
+                                placeholder="手机号码"
+                                required
+                            />
+                            <input
+                                type="password"
+                                v-model="pass"
+                                placeholder="请输入密码（至少 8 位）"
+                                required
+                            />
+                            <input
+                                v-if="page==='注册'"
+                                type="password"
+                                v-model="again"
+                                placeholder="确认密码"
+                                required
+                            />
+                            <label>
+                                <input
+                                    type="checkbox"
+                                    v-model="remember"
+                                />
+                                记住用户名
+                            </label>
+                            <button
+                                class="primary"
+                                :disabled="busy"
+                            >
+                                {{setup?'创建管理员并登录':page}}
+                            </button>
+                        </form>
+                        <button
+                            v-if="!setup"
+                            class="link"
+                            @click="go(page==='登录'?'注册':'登录')"
+                        >
+                            {{page==='登录'?'还没有账号？立即注册':'已有账号？去登录'}}
+                        </button>
+                    </section>
+                    <template v-else-if="page==='个人中心' && u">
+                        <section class="account-cover" aria-label="个人资料">
+                            <button class="account-avatar" @click="open('profile')" aria-label="编辑头像">
+                                <img :src="avatarUrl(me)" alt="我的头像" />
+                            </button>
+                            <div class="account-content">
+                                <div class="account-title">
+                                    <button @click="open('profile')" class="account-name" aria-label="编辑资料" title="点击昵称编辑资料">
+                                        <strong>{{nickname(me)}}</strong>
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M4 16 16 4a2.9 2.9 0 0 1 4 4L8 20l-5 1z M14 6l4 4M12 21h10"/>
+                                        </svg>
+                                    </button>
+                                    <span v-if="u.gender==='女'||u.gender==='男'" class="account-sex" :class="{male:u.gender==='男'}">
+                                        {{u.gender==='女'?'♀ 女':'♂ 男'}}
+                                    </span>
+                                    <span class="account-role" v-if="admin||vol">{{role}}</span>
+                                </div>
+                                <div class="account-meta">
+                                    <span>毛茸茸号：{{u.memberNo || '—'}}</span>
+                                    <span>IP 属地：{{u.ipRegion || '未知'}}</span>
+                                </div>
+                                <button class="account-bio" @click="open('profile')">{{u.bio || '点击这里，写下你的简介'}}</button>
+                            </div>
+                            <button class="password-link" @click="open('password')">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                                    <rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v4"/>
+                                </svg>
+                                修改密码
+                            </button>
+                            <div class="account-numbers">
+                                <button v-for="stat in profileNumbers" :key="stat.tab" @click="pick(stat.tab)"
+                                        :title="stat.label==='领养'?'已完成的领养数，点击查看全部申请':stat.tab">
+                                    <strong>{{stat.count}}</strong>{{stat.label}}
+                                </button>
+                            </div>
+                        </section>
+                        <section class="box account-panel">
+                            <div class="account-toolbar">
+                                <div class="account-tabs" role="group" aria-label="个人中心功能">
+                                    <button v-for="name in tabs" :key="name" :aria-pressed="t===name" @click="pick(name)">{{name}}</button>
+                                </div>
+                                <label class="account-search">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                                        <circle cx="10" cy="10" r="7.5"/><path d="m16 16 6 6"/>
+                                    </svg>
+                                    <input v-model="q" type="search" placeholder="搜索记录" aria-label="搜索记录" @input="num=1"/>
+                                </label>
+                            </div>
+                            <article v-for="x in shown" :key="x.id" class="account-record">
+                                <button v-if="x.pics?.length || x.kind==='apply' || x.kind==='visit'" class="account-photo" @click="view(x)" aria-label="查看记录详情">
+                                    <img :src="photo(x)" :alt="profileRecordTitle(x)" />
+                                </button>
+                                <div class="account-desc">
+                                    <strong>{{profileRecordTitle(x)}}</strong>
+                                    <span v-if="x.kind==='apply'">领养人：{{x.title || nickname(me)}}</span>
+                                    <span v-else-if="x.kind==='msg'" class="account-brief">{{x.body}}</span>
+                                    <span v-else-if="x.place||x.breed||x.cat">{{x.place || x.breed || x.cat}}</span>
+                                    <span>{{x.kind==='apply'?'申请时间：':''}}{{x.time}}</span>
+                                    <span v-if="x.note" class="account-brief">{{x.note}}</span>
+                                </div>
+                                <span class="tag" :data-status="x.status">{{x.status}}</span>
+                                <div class="account-ops">
+                                    <button class="primary" @click="view(x)">查看详情</button>
+                                    <button v-if="t==='我的收藏'" @click="toggle('fav',x)">取消收藏</button>
+                                    <template v-if="(x.kind==='rescue'&&x.status==='待救助'&&x.owner===me)||(x.kind==='story'&&['待审核','已驳回'].includes(x.status))">
+                                        <button @click="open(x.kind,x,true)">编辑</button>
+                                        <button @click="remove(x)">删除</button>
+                                    </template>
+                                    <button v-if="['apply','join'].includes(x.kind)&&x.status==='待审核'" @click="remove(x)">撤回</button>
+                                </div>
+                            </article>
+                            <div class="account-nothing" v-if="!shown.length">{{q?'没有匹配的记录':'暂无记录'}}</div>
+                            <div class="pager">
+                                共 {{list.length}} 条
+                                <button :disabled="num<=1" @click="num--" aria-label="上一页">‹</button>
+                                {{num}} / {{Math.ceil(list.length/size)||1}}
+                                <button :disabled="num*size>=list.length" @click="num++" aria-label="下一页">›</button>
+                            </div>
+                        </section>
+                    </template>
+                    <section v-else-if="page==='领养申请表' && item" class="ad-page">
+                        <div class="ad-head">
+                            <h1>领养申请表</h1>
+                            <button :disabled="busy" @click="go('动物详情',sel)">←　返回动物详情</button>
+                        </div>
+                        <div class="ad-columns">
+                            <section class="ad-panel ad-animal">
+                                <div class="ad-portrait"><img :src="photo(item)" :alt="item.title"></div>
+                                <div class="ad-profile">
+                                    <div class="ad-name">
+                                        <h2>{{item.title}}</h2><span>{{item.status}}</span>
+                                    </div>
+                                    <div>{{[item.breed,item.sex,item.age].filter(Boolean).join('　·　')}}</div>
+                                    <div class="ad-tags">
+                                        <span v-for="tag in [item.fixed,item.vaccine,item.health].filter(Boolean)">{{tag}}</span>
+                                    </div>
+                                    <h3>领养要求</h3>
+                                    <ul>
+                                        <li>年满18周岁，有稳定住所</li>
+                                        <li>家人同意领养</li>
+                                        <li>{{item.species==='猫咪'?'做好封窗防护，配合回访':'牵绳出门，配合回访'}}</li>
+                                        <li v-if="item.need && item.need!== (item.species==='猫咪'?'做好封窗防护，配合回访':'牵绳出门，配合回访')">{{item.need}}</li>
+                                    </ul>
+                                </div>
+                            </section>
+                            <form class="ad-panel ad-form" @submit.prevent="submitAdoption">
+                                <h3>个人信息</h3>
+                                <div class="ad-pair">
+                                    <label><span>真实姓名</span>
+                                        <input v-model.trim="draft.title" placeholder="请输入姓名" required maxlength="40" autocomplete="name">
+                                    </label>
+                                    <label><span>联系电话</span>
+                                        <input v-model.trim="draft.phone" type="tel" inputmode="numeric" required pattern="1[0-9]{10}" title="请填写11位手机号码" maxlength="11" placeholder="请输入手机号" autocomplete="tel">
+                                    </label>
+                                    <label><span>年龄</span>
+                                        <input v-model="draft.years" type="number" min="18" max="120" required placeholder="请输入年龄">
+                                    </label>
+                                    <label><span>居住地区</span>
+                                        <input v-model.trim="draft.area" list="ad-areas" placeholder="请选择或输入所在地区" maxlength="80" required autocomplete="address-level2">
+                                        <datalist id="ad-areas">
+                                            <option v-for="a in locations" :value="a"></option>
+                                        </datalist>
+                                    </label>
+                                </div>
+                                <h3>居住条件</h3>
+                                <div class="ad-pair">
+                                    <label><span>住房类型</span>
+                                        <select v-model="draft.home" required>
+                                            <option>自有住房</option><option>租房允许养宠</option><option>与家人同住</option>
+                                        </select>
+                                    </label>
+                                    <div>
+                                        <span>家庭成员人数</span>
+                                        <div class="ad-step">
+                                            <button type="button" aria-label="减少人数" :disabled="draft.members<=1" @click="draft.members--">−</button>
+                                            <input type="number" min="1" max="99" v-model.number="draft.members" aria-label="家庭成员人数" required>
+                                            <button type="button" aria-label="增加人数" :disabled="draft.members>=99" @click="draft.members++">＋</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="ad-questions">
+                                    <div v-for="q in familyQuestions" :key="q.key" role="group" :aria-label="q.label">
+                                        <span>{{q.label}}</span>
+                                        <label v-for="opt in q.options" :key="opt">
+                                            <input type="radio" :name="q.key" :value="opt" v-model="draft[q.key]" required>{{opt}}
+                                        </label>
+                                    </div>
+                                </div>
+                                <h3>养宠情况</h3>
+                                <div class="ad-pair">
+                                    <label><span>每天陪伴时间</span>
+                                        <select v-model="draft.hours" required>
+                                            <option disabled value="">请选择</option>
+                                            <option>不足2小时</option><option>2至4小时</option><option>超过4小时</option>
+                                        </select>
+                                    </label>
+                                    <label><span>每月养宠预算</span>
+                                        <select v-model="draft.budget" required>
+                                            <option disabled value="">请选择</option>
+                                            <option>300元以下</option><option>300至499元</option><option>500至999元</option><option>1000元及以上</option>
+                                        </select>
+                                    </label>
+                                </div>
+                                <h3>领养意愿</h3>
+                                <textarea v-model.trim="draft.body" aria-label="领养意愿" :placeholder="'请简单介绍你的养宠经历和领养'+item.title+'的理由。'" maxlength="2000" required></textarea>
+                                <label class="ad-agree">
+                                    <input type="checkbox" v-model="draft.agree" required>
+                                    我已阅读领养要求，承诺长期照顾{{item.title}}并配合回访。
+                                </label>
+                                <div class="ad-actions">
+                                    <button type="button" :disabled="busy" @click="go('动物详情',sel)">取消申请</button>
+                                    <button type="submit" :disabled="busy || item.status!=='待领养'">{{busy?'正在提交…':'提交申请'}}</button>
+                                </div>
+                            </form>
+                        </div>
+                    </section>
+                    <template v-else>
+                        <div
+                            class="heading"
+                            v-if="!['领养中心','领养指南','救助中心','爱心故事','关于我们','数据统计','后台首页'].includes(page)"
+                        >
+                            <h2 v-if="!topic">{{page==='志愿者首页'?u.title+'，你好':page}}</h2>
+                            <button
+                                v-if="topic"
+                                class="glass"
+                                @click="returnFromDetail"
+                            >
+                                ← 返回{{active}}
+                            </button>
+                            <button
+                                class="glass"
+                                v-if="page==='救助中心'"
+                                @click="open('rescue')"
+                            >
+                                ＋ 发布求助
+                            </button>
+                            <button
+                                class="glass"
+                                v-if="page==='爱心故事'"
+                                @click="open('story')"
+                            >
+                                ＋ 分享故事
+                            </button>
+                            <button
+                                class="glass"
+                                v-if="page==='动物管理'"
+                                @click="open('pet')"
+                            >
+                                ＋ 新增动物
+                            </button>
+                            <button
+                                class="glass"
+                                v-if="page==='内容管理'&&!['爱心故事','物资捐赠'].includes(t)"
+                                @click="open('post')"
+                            >
+                                ＋ 新增内容
+                            </button>
+                            <button
+                                v-if="!home"
+                                class="refresh"
+                                @click="run('read')"
+                                title="刷新数据"
+                            >
+                                ↻
+                            </button>
+                        </div>
+                       
+                        <section
+                            v-if="page === '领养中心'"
+                            class="box adopt-tools"
+                        >
+                            <div
+                                class="choices"
+                                role="group"
+                                aria-label="动物种类"
+                            >
+                                <strong>动物种类</strong>
+                                <button
+                                    v-for="species in tabs"
+                                    :key="species"
+                                    :aria-pressed="t === species"
+                                    @click="tab = species; num = 1"
+                                >
+                                    {{ species }}
+                                </button>
+                            </div>
+                            <div
+                                class="choices"
+                                role="group"
+                                aria-label="领养状态"
+                            >
+                                <strong>领养状态</strong>
+                                <button
+                                    v-for="status in ['全部', '待领养', '领养中', '已领养', '暂不开放']"
+                                    :key="status"
+                                    :aria-pressed="petStatus === status"
+                                    @click="petStatus = status; num = 1"
+                                >
+                                    {{ status }}
+                                    <span class="adopt-count">{{ adoptionCounts[status] || 0 }}</span>
+                                </button>
+                            </div>
+                            <input
+                                type="search"
+                                v-model="q"
+                                @input="num = 1"
+                                aria-label="搜索名字或品种"
+                                placeholder="搜索名字或品种"
+                            />
+                        </section>
+                        <div
+                            v-else-if="tabs.length&&page!=='领养指南'"
+                            class="box tools"
+                        >
+                            <div class="filter-choices" role="group" aria-label="分类筛选">
+                                <strong v-if="['救助中心','救助管理'].includes(page)">救助状态</strong>
+                                <strong v-else-if="page==='爱心故事'">故事分类</strong>
+                                <button
+                                    v-for="a in tabs"
+                                    :key="a"
+                                    class="filter-choice"
+                                    :aria-pressed="a===t"
+                                    @click="pick(a)"
+                                >
+                                    {{a}}
+                                    <span class="adopt-count" v-if="['救助中心','救助管理'].includes(page)">{{rescueCounts[a] || 0}}</span>
+                                </button>
+                            </div>
+                            <template v-if="page!=='领养指南'">
+                                <input
+                                    v-model="q"
+                                    :placeholder="page==='领养中心'?'搜索名字或品种':page==='救助中心'?'搜索地点或关键词':'搜索…'"
+                                    type="search"
+                                    @input="num=1"
+                                />
+                                <button
+                                    class="primary"
+                                    v-if="page==='救助中心'"
+                                    @click="open('rescue')"
+                                >
+                                    ＋ 发布求助
+                                </button>
+                                <button
+                                    v-if="admin && page==='内容管理' && t==='爱心故事' && sampleMatches.length"
+                                    class="primary sample-expand"
+                                    :disabled="busy"
+                                    @click="expandStorySamples"
+                                >（{{sampleMatches.length}}）</button>
+                                <button
+                                    class="primary"
+                                    v-if="page==='爱心故事'"
+                                    @click="open('story')"
+                                >
+                                    ＋ 分享故事
+                                </button>
+                            </template>
+                        </div>
+                        <div
+                            class="split"
+                            v-if="['领养中心','救助中心','爱心故事'].includes(page)"
+                        >
+                            <div
+                                class="shelf"
+                                :class="{box:page!=='爱心故事'}"
+                            >
+                                <h3 v-if="page==='救助中心'">救助信息</h3>
+                                <div :class="page==='救助中心'?'stack':'grid'">
+                                    <article
+                                        v-for="(x,i) in shown"
+                                        :key="x.id"
+                                        class="box card"
+                                        :class="{wide:page==='救助中心',feature:page==='爱心故事'&&i===0&&t==='全部'&&num===1}"
+                                        @click="view(x)"
+                                    >
+                                        <div class="cover">
+                                            <img
+                                                :src="photo(x)"
+                                                :alt="x.title"
+                                            />
+                                            <b
+                                                v-if="x.kind!=='rescue'"
+                                                :data-status="x.kind==='pet'?x.status:null"
+                                            >
+                                                {{x.kind==='pet'?x.status:(x.cat||x.status)}}
+                                            </b>
+                                            <span
+                                                v-if="x.kind==='pet'"
+                                                class="gender"
+                                                :class="{male:x.sex==='公'}"
+                                            >
+                                                {{x.sex==='公'?'♂':x.sex==='母'?'♀':'?'}}
+                                            </span>
+                                        </div>
+                                        <div class="copy">
+                                            <strong
+                                                v-if="x.status==='已精选'"
+                                                class="featuredLabel"
+                                            >
+                                                ▏精选故事
+                                            </strong>
+                                            <div class="line">
+                                                <h3>{{x.title}}</h3>
+                                                <span
+                                                    class="tag"
+                                                    v-if="x.kind==='rescue'"
+                                                >
+                                                    {{x.status}}
+                                                </span>
+                                                <small v-if="x.age">{{x.age}}</small>
+                                            </div>
+                                            <small>
+                                                {{x.breed?x.breed+' · '+x.fixed:(x.place||(x.kind==='story'?nickname(x.owner):by(x.owner)?.title))+'　'+x.time.slice(0,10)}}
+                                            </small>
+                                            <p>{{x.traits|| (x.kind==='story' ? storyExcerpt(x) : x.body)}}</p>
+                                            <div class="line">
+                                                <span
+                                                    v-if="x.health"
+                                                    class="tag"
+                                                >
+                                                    {{x.health}}
+                                                </span>
+                                                <span v-else-if="x.kind==='story'">
+                                                    ♡ {{all('like').filter(z=>z.ref===x.id).length}}
+                                                </span>
+                                                <span v-else>{{x.species}}</span>
+                                                <button class="link">
+                                                    {{x.kind==='pet'&&x.status==='待领养'?'申请领养':x.kind==='story'?'阅读全文':'查看详情'}}　›
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </article>
+                                </div>
+                                <div
+                                    class="box empty"
+                                    v-if="!list.length"
+                                >
+                                    {{page==='领养中心'&&!pets.length?'暂无动物档案':'暂无相关记录'}}
+                                </div>
+                                <div
+                                    class="pager"
+                                    v-if="tabs.length&&page!=='领养指南'"
+                                >
+                                    共 {{list.length}} 条
+                                    <button
+                                        :disabled="num<=1"
+                                        @click="num--"
+                                    >
+                                        ‹
+                                    </button>
+                                    {{num}} / {{Math.ceil(list.length/size)||1}}
+                                    <button
+                                        :disabled="num*size>=list.length"
+                                        @click="num++"
+                                    >
+                                        ›
+                                    </button>
+                                </div>
+                            </div>
+                            <aside
+                                class="stack"
+                                v-if="page!=='爱心故事'"
+                            >
+                                <div
+                                    class="box"
+                                    v-if="page==='救助中心'"
+                                >
+                                    <h3>我的求助</h3>
+                                    <p>
+                                        {{me?'已发布 '+mine('rescue').length+' 条求助':'登录后可查看求助进度'}}
+                                    </p>
+                                    <button
+                                        class="soft"
+                                        @click="requireUser()&&go('个人中心','','我的求助')"
+                                    >
+                                        {{me?'查看我的求助':'去登录'}}
+                                    </button>
+                                </div>
+                                <div
+                                    class="box"
+                                    v-if="page==='领养中心'"
+                                >
+                                    <h3>领养须知</h3>
+                                    <p>请确认居住环境允许养宠，并与家人商量好长期照顾的安排。</p>
+                                    <button
+                                        class="link"
+                                        @click="go('领养指南')"
+                                    >
+                                        查看领养指南　›
+                                    </button>
+                                </div>
+                                <div
+                                    class="box"
+                                    v-if="page==='救助中心'"
+                                >
+                                    <h3>发布须知</h3>
+                                    <p>
+                                        写清发现时间、附近地标和动物现状。请把联系方式填在专用栏，避免出现在公开描述中。
+                                    </p>
+                                    <button
+                                        class="link"
+                                        @click="requireUser()&&go('个人中心','','我的求助')"
+                                    >
+                                        我的求助　›
+                                    </button>
+                                </div>
+                                <div
+                                    class="box"
+                                    v-if="page!=='救助中心'"
+                                >
+                                    <h3>最新求助</h3>
+                                    <p v-if="!rescues.length">暂无求助</p>
+                                    <button
+                                        class="mini"
+                                        v-for="x in rescues.slice(0,3)"
+                                        @click="view(x)"
+                                    >
+                                        <img :src="photo(x)" />
+                                        <span>
+                                            {{x.title}}
+                                            <small>{{x.place}}</small>
+                                        </span>
+                                    </button>
+                                </div>
+                                <div class="box">
+                                    <h3>救助站公告</h3>
+                                    <p v-if="!posts('公告').length">暂无公告</p>
+                                    <button
+                                        class="mini"
+                                        v-for="x in posts('公告')"
+                                        @click="view(x)"
+                                    >
+                                        {{x.title}}　›
+                                    </button>
+                                </div>
+                                <div
+                                    v-if="page==='领养中心'"
+                                    class="box"
+                                >
+                                    <h3>♡ 也可以一起帮忙</h3>
+                                    <button
+                                        class="primary"
+                                        @click="open('rescue')"
+                                    >
+                                        救助上报
+                                    </button>
+                                    <button
+                                        class="soft"
+                                        @click="open('donate')"
+                                    >
+                                        物资捐赠
+                                    </button>
+                                </div>
+                            </aside>
+                        </div>
+                        <template v-else-if="topic&&item">
+                            <div class="detail" :class="{'story-detail':item.kind==='story'}">
+                                <section class="box album">
+                                    <img
+                                        :src="img(item.pics[pic])"
+                                        @click="zoom=img(item.pics[pic])"
+                                    />
+                                    <div
+                                        class="thumb"
+                                        v-if="item.pics.length>1"
+                                    >
+                                        <img
+                                            v-for="(v,i) in item.pics"
+                                            :src="img(v)"
+                                            @click="pic=i"
+                                            :class="{selected:pic===i}"
+                                        />
+                                    </div>
+                                </section>
+                                <section class="box info">
+                                    <div class="headline">
+                                        <h2>
+                                            {{item.title}}{{item.kind==='pet'?' · '+item.age+' · '+item.fixed:''}}
+                                        </h2>
+                                        <span
+                                            class="tag"
+                                            :data-status="item.kind==='pet'?item.status:null"
+                                        >
+                                            {{item.status}}
+                                        </span>
+                                    </div>
+                                    <template v-if="item.kind==='pet'">
+                                        <p>⌂　所在救助站：{{item.station}}</p>
+                                        <dl class="profile">
+                                            <template
+                                                v-for="(v,k) in {品种:item.breed,性别:item.sex,健康状况:item.health,疫苗接种:item.vaccine,性格特点:item.traits,兴趣爱好:item.hobby,领养记录:item.status==='已领养'?'已领养':'暂无'}"
+                                            >
+                                                <dt>{{k}}</dt>
+                                                <dd>{{v}}</dd>
+                                            </template>
+                                        </dl>
+                                        <h3>领养要求</h3>
+                                        <ul>
+                                            <li>年满 18 周岁，有稳定的住所和收入</li>
+                                            <li>{{item.need}}</li>
+                                            <li>接受领养后的定期回访</li>
+                                        </ul>
+                                        <div class="line">
+                                            <button
+                                                class="primary"
+                                                v-if="item.status==='待领养'"
+                                                @click="open('apply',item)"
+                                            >
+                                                申请领养
+                                            </button>
+                                            <button
+                                                class="soft"
+                                                @click="toggle('fav',item)"
+                                            >
+                                                {{marked('fav',sel)?'♥ 已收藏':'♡ 收藏'}}
+                                            </button>
+                                        </div>
+                                    </template>
+                                    <template v-else>
+                                        <small>
+                                            {{item.cat||item.species}}　{{item.place||(item.kind==='story'?nickname(item.owner):by(item.owner)?.title)}}　{{(item.found||item.time).replace('T',' ')}}
+                                        </small>
+                                        <template v-if="item.kind==='story'">
+                                            <article class="story-reading">
+                                                <p
+                                                    v-for="(para,idx) in storyParagraphs(storyText)"
+                                                    :key="idx"
+                                                    class="story-paragraph"
+                                                >{{para}}</p>
+                                            </article>
+                                            <div class="story-ending">
+                                                <small v-if="storyIsSample"></small>
+                                                <button
+                                                    type="button"
+                                                    class="story-like"
+                                                    :aria-pressed="!!marked('like',sel)"
+                                                    :disabled="busy"
+                                                    @click="toggle('like',item)"
+                                                >
+                                                    <span aria-hidden="true">{{marked('like',sel)?'♥':'♡'}}</span>
+                                                    {{marked('like',sel)?'已点赞':'点赞'}}
+                                                    <b>{{storyLikeCount}}</b>
+                                                </button>
+                                            </div>
+                                        </template>
+                                        <p v-else>{{item.body}}</p>
+                                        <template v-if="item.kind==='rescue'">
+                                            <h3>救助进展</h3>
+                                            <p v-if="!item.log.length">{{item.status}}</p>
+                                            <p v-for="s in item.log">{{s}}</p>
+                                            <p v-if="me===item.owner||admin||me===item.worker">
+                                                {{item.contact}}　{{item.phone}}　{{item.address}}
+                                            </p>
+                                            <button
+                                                class="primary"
+                                                v-if="vol&&item.status==='待救助'"
+                                                @click="run('assign',{id:sel,worker:me},'接单成功')"
+                                            >
+                                                接取任务
+                                            </button>
+                                        </template>
+                                    </template>
+                                </section>
+                            </div>
+                            <div
+                                class="box block"
+                                v-if="item.kind==='pet'"
+                            >
+                                <h3>{{item.title}}的救助故事</h3>
+                                <p>{{item.body}}</p>
+                            </div>
+                            <section class="block story-discussion" v-if="topic">
+                                <h3>{{topic}} · {{comments.length}} 条</h3>
+                                <form class="discussion-form" @submit.prevent="postComment()">
+                                    <img class="discussion-avatar" :src="avatarUrl(me)" alt="" />
+                                    <textarea
+                                        v-model="msg" :aria-label="topic" rows="1"
+                                        :placeholder="!me?'登录后参与评论':item.kind==='pet'?'想了解它的哪些情况？':item.kind==='rescue'?'补充你看到的线索':'有话想说，快来评论'"
+                                        :readonly="!me" :disabled="busy"
+                                        @click="!me && loginPage()"
+                                        @keydown.ctrl.enter.prevent="postComment()"
+                                        :class="{expanded:msg}" maxlength="500"
+                                    ></textarea>
+                                    <button type="submit" class="primary" :disabled="busy || !!me && !msg.trim()">
+                                        {{me?'发布':'登录'}}
+                                    </button>
+                                </form>
+                                <div class="discussion-empty" v-if="!comments.length">还没有留言，来说两句吧。</div>
+                                <article v-for="group in conversation" :key="group.id" class="discussion-group">
+                                    <div v-for="(row,index) in group.entries" :key="row.entry.id"
+                                         class="discussion-row"
+                                         @contextmenu="me && row.entry.owner===me && !busy && !$event.target.closest('textarea,button,dialog') && ($event.preventDefault(), $event.currentTarget.querySelector('dialog').showModal())"
+                                         :class="{'discussion-child':index>0}">
+                                        <img class="discussion-avatar" :src="row.avatar" alt="" loading="lazy" />
+                                        <div class="discussion-main">
+                                            <div class="discussion-who">
+                                                <strong>{{row.name}}</strong>
+                                                <span v-if="row.role==='管理员'" class="role-admin">管理员</span>
+                                                <span v-else-if="row.role==='志愿者'" class="role-volunteer">志愿者</span>
+                                                <span v-if="row.author" class="role-author">作者</span>
+                                            </div>
+                                            <p class="discussion-text"><template v-if="row.target">回复 <strong>{{row.target}}</strong>： </template>{{row.entry.body}}</p>
+                                            <div class="discussion-meta">
+                                                <time>{{row.entry.time}}</time>
+                                                <button type="button" :disabled="busy" @click="startReply(row.entry)">回复</button>
+                                                <button type="button" class="own-delete" v-if="me && row.entry.owner===me"
+                                                        :disabled="busy" @click="$event.currentTarget.closest('.discussion-row').querySelector('dialog').showModal()">删除</button>
+                                                <button type="button" class="discussion-like" :disabled="busy"
+                                                        :aria-pressed="row.likes.mine"
+                                                        :aria-label="(row.likes.mine?'取消点赞':'点赞')+'，'+row.name+'的评论，'+row.likes.total+'个赞'"
+                                                        @click="toggle('like',row.entry)">
+                                                    <span aria-hidden="true">{{row.likes.mine?'♥':'♡'}}</span>
+                                                    {{row.likes.total || '赞'}}
+                                                </button>
+                                            </div>
+                                            <dialog class="own-confirm" v-if="me && row.entry.owner===me" aria-label="确认删除自己的评论">
+                                                <strong>确定删除这条评论吗？</strong>
+                                                <p>删除后无法恢复，其他人的回复会保留。</p>
+                                                <button type="button" autofocus @click="$event.currentTarget.closest('dialog').close()">取消</button>
+                                                <button type="button" class="primary" :disabled="busy"
+                                                        @click="$event.currentTarget.closest('dialog').close(); cancelReply(); run('remove',{id:row.entry.id},'已删除自己的评论')">确认删除</button>
+                                            </dialog>
+                                            <form v-if="replyId===row.entry.id" class="discussion-reply"
+                                                  @submit.prevent="postComment(row.entry)">
+                                                <textarea id="story-reply-field" v-model="replyBody"
+                                                          :placeholder="'回复 '+row.name" :aria-label="'回复 '+row.name"
+                                                          rows="2" maxlength="500" :disabled="busy"
+                                                          @keydown.esc="cancelReply()"
+                                                          @keydown.ctrl.enter.prevent="postComment(row.entry)"></textarea>
+                                                <button type="button" :disabled="busy" @click="cancelReply">取消</button>
+                                                <button type="submit" class="primary" :disabled="busy || !replyBody.trim()">发送回复</button>
+                                            </form>
+                                            <div v-if="row.entry.note" class="discussion-note">
+                                                <strong>救助站回复</strong>{{row.entry.note}}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </article>
+                            </section>
+                        </template>
+                        <section v-else-if="page==='关于我们'" class="warm-about">
+                            <h1 class="warm-title">关于我们</h1>
+                            <div class="warm-columns">
+                                <div>
+                                    <p>毛茸茸之家是一个为流浪猫狗寻找新家的公益平台。有人在小区楼下遇见一只淋雨的小猫，有人在下班路上发现一只受伤的小狗。这里让这些消息被更多人看见。</p>
+                                    <p>收到求助后，志愿者会联系发现人，核实地点，安排接送和临时照顾。等它们安顿下来，我们会把它们的性格、习惯和近况写进领养档案。</p>
+                                    <p>如果你想领养，欢迎先读读它们的故事。你也可以抽出一个下午，来帮忙喂饭、遛狗，或是给它们拍张照片。</p>
+                                </div>
+                                <img :src="artwork['about-sun']"  alt="阳光下相互依偎的小狗和橘猫" />
+                            </div>
+                            <button class="primary warm-action" @click="open('join'); if(modal==='join'){f.title=''; f.slots=[]; f.jobs=[]; f.agree=false; f.body=''; f.years=''; $event.currentTarget.closest('#app').scrollIntoView({block:'start'})}">
+                                <svg width="32" height="30" viewBox="0 0 40 36" fill="currentColor" aria-hidden="true">
+                                    <ellipse cx="6" cy="13" rx="4" ry="6"/><ellipse cx="15" cy="7" rx="4" ry="6"/>
+                                    <ellipse cx="25" cy="7" rx="4" ry="6"/><ellipse cx="34" cy="13" rx="4" ry="6"/>
+                                    <path d="M9 24Q20 5 31 24Q37 38 20 33Q3 38 9 24"/>
+                                </svg>
+                                申请成为志愿者
+                            </button>
+                            <footer class="warm-contact">
+                                <strong>联系我们</strong><span>{{pets[0]?.station || '阳光救助小屋'}}</span>
+                                <button @click="open('message')">在线留言 →</button>
+                                <button @click="requireUser() && go('个人中心','','我的留言')">查看回复 · 个人中心 / 我的留言</button>
+                                <button @click="open('donate')">物资捐赠</button>
+                            </footer>
+                        </section>
+                        <section v-else-if="page==='领养指南'" class="warm-guide">
+                            <h1 class="warm-title">领养指南</h1>
+                            <ol class="journey">
+                                <li v-for="(step,i) in journey" :key="step[0]">
+                                    <svg v-if="i<5" class="trail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                                        <path d="M0 0V75C0 97 100 60 100 100" stroke="#c88147" stroke-dasharray="6 8" stroke-width="2" vector-effect="non-scaling-stroke" fill="none"/>
+                                    </svg>
+                                    <b>{{i+1}}</b>
+                                    <div><h2>{{step[0]}}</h2><p>{{step[1]}}</p></div>
+                                    <img :src="artwork['step'+i]" alt=""/>
+                                </li>
+                            </ol>
+                            <button class="primary warm-action" @click="go('领养中心')">去领养中心 →</button>
+                        </section>
+                        <section
+                            class="box pawboard"
+                            v-else-if="page==='数据统计'"
+                        >
+                            <h2>领养情况</h2>
+                            <h3>累计建档 {{pets.length}} 只</h3>
+                            <div class="double">
+                                <div
+                                    class="paw"
+                                    v-for="(a,i) in [['成功领养',stats[2][1],pets.length,'#a9bb77'],['等待领养',stats[1][1],pets.length,'#f5ad69']]"
+                                >
+                                    <svg viewBox="0 0 200 180">
+                                        <defs>
+                                            <clipPath :id="'paw'+i">
+                                                <ellipse
+                                                    cx="30"
+                                                    cy="75"
+                                                    rx="20"
+                                                    ry="30"
+                                                    transform="rotate(-24 30 75)"
+                                                />
+                                                <ellipse
+                                                    cx="73"
+                                                    cy="39"
+                                                    rx="21"
+                                                    ry="32"
+                                                />
+                                                <ellipse
+                                                    cx="127"
+                                                    cy="39"
+                                                    rx="21"
+                                                    ry="32"
+                                                />
+                                                <ellipse
+                                                    cx="170"
+                                                    cy="75"
+                                                    rx="20"
+                                                    ry="30"
+                                                    transform="rotate(24 170 75)"
+                                                />
+                                                <path
+                                                    d="M42 124 Q100 29 158 124 Q185 182 119 167 Q100 160 81 167 Q15 182 42 124"
+                                                />
+                                            </clipPath>
+                                        </defs>
+                                        <g :clip-path="'url(#paw'+i+')'">
+                                            <rect
+                                                width="200"
+                                                height="180"
+                                                fill="#ffefdc77"
+                                            />
+                                            <rect
+                                                width="200"
+                                                height="180"
+                                                :y="170-165*a[1]/(a[2]||1)"
+                                                :fill="a[3]"
+                                            />
+                                        </g>
+                                        <g
+                                            stroke="#552f17"
+                                            stroke-width="3.3"
+                                            fill="none"
+                                        >
+                                            <ellipse
+                                                cx="30"
+                                                cy="75"
+                                                rx="20"
+                                                ry="30"
+                                                transform="rotate(-24 30 75)"
+                                            />
+                                            <ellipse
+                                                cx="73"
+                                                cy="39"
+                                                rx="21"
+                                                ry="32"
+                                            />
+                                            <ellipse
+                                                cx="127"
+                                                cy="39"
+                                                rx="21"
+                                                ry="32"
+                                            />
+                                            <ellipse
+                                                cx="170"
+                                                cy="75"
+                                                rx="20"
+                                                ry="30"
+                                                transform="rotate(24 170 75)"
+                                            />
+                                            <path
+                                                d="M42 124 Q100 29 158 124 Q185 182 119 167 Q100 160 81 167 Q15 182 42 124"
+                                            />
+                                        </g>
+                                    </svg>
+                                    <h2>{{a[0]}}</h2>
+                                    <strong>{{a[1]}} 只 · {{+(100*a[1]/(a[2]||1)).toFixed(1)}}%</strong>
+                                </div>
+                            </div>
+                            <hr />
+                            注册志愿者 {{personnel.length}} 人
+                        </section>
+                        <section
+    class="admin-dashboard"
+    v-else-if="page==='后台首页'"
+>
+
+    <!-- 上方数据统计 -->
+
+    <div class="dashboard-top">
+
+        <!-- 左侧折线图 -->
+
+        <div class="dashboard-chart">
+
+            <div class="dashboard-heading">
+
+                <h2>领养与救助趋势</h2>
+
+                <div class="chart-legend">
+
+                    <span>
+                        <i class="legend-orange"></i>
+                        领养申请
+                    </span>
+
+                    <span>
+                        <i class="legend-green"></i>
+                        救助上报
+                    </span>
+
+                </div>
+
+                <select v-model.number="dashboardMonths">
+
+                    <option value="3">近三个月</option>
+
+                    <option value="6">近半年</option>
+
+                    <option value="12">近一年</option>
+
+                </select>
+
+            </div>
+
+            <svg
+                class="dashboard-svg"
+                viewBox="0 0 800 280"
+            >
+
+                <!-- 横向辅助线 -->
+
+                <g
+                    v-for="i in 5"
+                    :key="'grid'+i"
+                >
+
+                    <line
+                        x1="50"
+                        x2="750"
+                        :y1="230-(i-1)*50"
+                        :y2="230-(i-1)*50"
+                        stroke="#d8c8bb"
+                        stroke-dasharray="3 3"
+                    />
+
+                    <text
+                        x="23"
+                        :y="236-(i-1)*50"
+                        text-anchor="middle"
+                    >
+                        {{(i-1)*dashboardChart.step}}
+                    </text>
+
+                </g>
+
+                <!-- 坐标轴 -->
+
+                <line
+                    x1="50"
+                    y1="30"
+                    x2="50"
+                    y2="230"
+                    stroke="#cbb9aa"
+                />
+
+                <line
+                    x1="50"
+                    y1="230"
+                    x2="750"
+                    y2="230"
+                    stroke="#cbb9aa"
+                />
+
+                <!-- 月份 -->
+
+                <text
+                    v-for="(month,index) in dashboardChart.months"
+                    :key="month.key"
+                    :x="dashboardChart.apply[index].x"
+                    y="258"
+                    text-anchor="middle"
+                >
+                    {{month.label}}
+                </text>
+
+                <!-- 领养申请折线 -->
+
+                <polyline
+                    :points="dashboardPoints(dashboardChart.apply)"
+                    fill="none"
+                    stroke="#ed8526"
+                    stroke-width="3"
+                    stroke-linejoin="round"
+                    stroke-linecap="round"
+                />
+
+                <!-- 救助上报折线 -->
+
+                <polyline
+                    :points="dashboardPoints(dashboardChart.rescue)"
+                    fill="none"
+                    stroke="#82af59"
+                    stroke-width="3"
+                    stroke-linejoin="round"
+                    stroke-linecap="round"
+                />
+
+                <!-- 领养申请数据点 -->
+
+                <circle
+                    v-for="point in dashboardChart.apply"
+                    :key="'apply'+point.month"
+                    :cx="point.x"
+                    :cy="point.y"
+                    r="4.5"
+                    fill="#fff8ef"
+                    stroke="#ed8526"
+                    stroke-width="3"
+                >
+
+                    <title>
+                        {{point.month}} 领养申请 {{point.value}} 条
+                    </title>
+
+                </circle>
+
+                <!-- 救助上报数据点 -->
+
+                <circle
+                    v-for="point in dashboardChart.rescue"
+                    :key="'rescue'+point.month"
+                    :cx="point.x"
+                    :cy="point.y"
+                    r="4.5"
+                    fill="#fff8ef"
+                    stroke="#82af59"
+                    stroke-width="3"
+                >
+
+                    <title>
+                        {{point.month}} 救助上报 {{point.value}} 条
+                    </title>
+
+                </circle>
+
+            </svg>
+
+        </div>
+
+        <!-- 右侧领养情况 -->
+
+        <div class="dashboard-summary">
+
+            <div class="dashboard-heading">
+
+                <h2>领养情况</h2>
+
+                <span class="dashboard-total">
+                    累计建档
+                    <b>{{dashboardPets.length}}</b>
+                    只
+                </span>
+
+            </div>
+
+            <table class="dashboard-summary-table">
+
+                <thead>
+
+                    <tr>
+                        <th>领养状态</th>
+                        <th>数量</th>
+                        <th>占比</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr
+                        v-for="item in dashboardStatus"
+                        :key="item.name"
+                    >
+
+                        <td>{{item.name}}</td>
+
+                        <td>{{item.count}}只</td>
+
+                        <td>{{item.percent}}%</td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+            <div class="dashboard-volunteer">
+
+                注册志愿者
+
+                <strong>
+                    {{dashboardVolunteers}}
+                </strong>
+
+                人
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- 待审核领养申请 -->
+
+    <div class="dashboard-section">
+
+        <div class="dashboard-section-title">
+
+            <h3>
+
+                待审核的领养申请
+
+                <span class="dashboard-count">
+                    {{dashboardApplications.length}}
+                </span>
+
+            </h3>
+
+            <button
+                class="dashboard-more"
+                @click="go('领养审核','','待审核')"
+            >
+                查看全部　›
+            </button>
+
+        </div>
+
+        <div class="dashboard-table-wrap">
+
+            <table class="dashboard-table">
+
+                <thead>
+
+                    <tr>
+                        <th>申请动物</th>
+                        <th>申请人</th>
+                        <th>提交时间</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr
+                        v-for="item in dashboardApplications.slice(0,3)"
+                        :key="item.id"
+                    >
+
+                        <td>
+
+                            <div class="dashboard-animal">
+
+                                <img
+                                    :src="photo(item)"
+                                    class="dashboard-avatar"
+                                />
+
+                                <strong>
+                                    {{by(item.ref)?.title || '已归档'}}
+                                </strong>
+
+                            </div>
+
+                        </td>
+
+                        <td>{{item.title}}</td>
+
+                        <td>
+                            {{String(item.time || '').slice(5)}}
+                        </td>
+
+                        <td>
+
+                            <span class="dashboard-pending">
+                                待审核
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <button
+                                class="dashboard-action"
+                                @click="open('review',item)"
+                            >
+                                审核
+                            </button>
+
+                        </td>
+
+                    </tr>
+
+                    <tr v-if="!dashboardApplications.length">
+
+                        <td colspan="5" class="dashboard-empty">
+
+                            暂无待审核的领养申请
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- 待分配救助任务 -->
+
+    <div class="dashboard-section">
+
+        <div class="dashboard-section-title">
+
+            <h3>
+
+                待分配的救助任务
+
+                <span class="dashboard-count">
+                    {{dashboardRescues.length}}
+                </span>
+
+            </h3>
+
+            <button
+                class="dashboard-more"
+                @click="go('救助管理','','待救助')"
+            >
+                查看全部　›
+            </button>
+
+        </div>
+
+        <div class="dashboard-table-wrap">
+
+            <table class="dashboard-table">
+
+                <thead>
+
+                    <tr>
+                        <th>求助标题</th>
+                        <th>发现地点</th>
+                        <th>提交时间</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr
+                        v-for="item in dashboardRescues.slice(0,3)"
+                        :key="item.id"
+                    >
+
+                        <td>
+
+                            <div class="dashboard-animal">
+
+                                <img
+                                    :src="photo(item)"
+                                    class="dashboard-rescue-photo"
+                                />
+
+                                <strong>
+                                    {{item.title}}
+                                </strong>
+
+                            </div>
+
+                        </td>
+
+                        <td>{{item.place}}</td>
+
+                        <td>
+                            {{String(item.time || '').slice(5)}}
+                        </td>
+
+                        <td>
+
+                            <span class="dashboard-waiting">
+                                待救助
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <button
+                                class="dashboard-action"
+                                @click="open('assign',item)"
+                            >
+                                分配
+                            </button>
+
+                        </td>
+
+                    </tr>
+
+                    <tr v-if="!dashboardRescues.length">
+
+                        <td colspan="5" class="dashboard-empty">
+
+                            暂无待分配的救助任务
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+                        <section
+                            v-else-if="page==='志愿者首页'"
+                            class="stack"
+                        >
+                            <div class="box">
+                                <div class="line">
+                                    <h3>正在进行的任务</h3>
+                                    <button
+                                        class="soft"
+                                        @click="go('救助任务')"
+                                    >
+                                        接取任务
+                                    </button>
+                                </div>
+                                <div
+                                    v-for="x in currentTasks"
+                                    class="mini task"
+                                >
+                                    <img :src="photo(x)" />
+                                    <div>
+                                        <h3>
+                                            {{x.title}}　
+                                            <span class="tag">{{x.status}}</span>
+                                        </h3>
+                                        <p>{{x.place}}　{{x.time}}</p>
+                                        <p>{{x.log.at(-1)}}</p>
+                                        <button
+                                            class="primary"
+                                            @click="open('progress',x)"
+                                        >
+                                            更新进度
+                                        </button>
+                                    </div>
+                                </div>
+                                <p v-if="!currentTasks.length">暂无进行中的任务</p>
+                            </div>
+                            <div class="double">
+                                <div class="box">
+                                    <h3>待办事项</h3>
+                                    <button
+                                        class="mini"
+                                        @click="go('领养回访')"
+                                    >
+                                        待回访　{{due.length}} 条
+                                    </button>
+                                    <button
+                                        class="mini"
+                                        @click="go('动物登记')"
+                                    >
+                                        待登记　{{rescues.filter(x=>x.worker===me&&x.status==='已救助'&&!x.intake).length}}
+                                        条
+                                    </button>
+                                </div>
+                                <div class="box">
+                                    <h3>我的服务记录</h3>
+                                    <p>
+                                        完成救助　{{rescues.filter(x=>x.worker===me&&x.status==='已救助').length}}
+                                        次　　领养回访　{{mine('visit').length}} 次
+                                    </p>
+                                    <button
+                                        class="link"
+                                        @click="go('个人中心','','服务记录')"
+                                    >
+                                        查看服务记录　→
+                                    </button>
+                                </div>
+                            </div>
+                        </section>
+                        <section
+                            v-else
+                            class="box records"
+                        >
+                            <div
+                                class="row"
+                                :class="{'message-row':x.kind==='msg'}"
+                                v-for="x in shown"
+                                :key="x.id"
+                            >
+                                <img v-if="x.kind==='msg'" :src="avatarUrl(x.owner)" class="discussion-avatar" alt="" />
+                                <img
+                                    v-else-if="x.pics?.length||x.kind==='apply'||x.kind==='visit'"
+                                    :src="photo(x)"
+                                    @click="view(x)"
+                                />
+                                <div class="desc">
+                                    <strong>{{name(x)}}</strong>
+                                    <template v-if="x.kind==='msg'">
+                                        <small>{{nickname(x.owner)}}　{{by(x.owner)?.role}}　{{x.time}}</small>
+                                        <span class="comment-preview">{{x.body}}</span>
+                                    </template>
+                                    <small v-else>
+                                        {{x.role||x.cat||x.place||x.breed||by(x.owner)?.title}}　{{x.account||x.time}}　{{x.worker?by(x.worker)?.title:''}}
+                                    </small>
+                                    <small v-if="x.note">{{x.note}}</small>
+                                </div>
+                                <span class="tag">{{x.status}}</span>
+                                <div class="actions">
+                                    <button @click="view(x)">详情</button>
+                                    <template v-if="mode==='管理员'">
+                                        <template v-if="['post','pet'].includes(x.kind)">
+                                            <button @click="open(x.kind,x,true)">编辑</button>
+                                            <button @click="remove(x)">删除</button>
+                                        </template>
+                                        <template v-if="x.kind==='user'">
+                                            <button @click="state(x,x.status==='正常'?'已禁用':'正常')">
+                                                {{x.status==='正常'?'禁用':'恢复'}}
+                                            </button>
+                                            <button
+                                                v-if="x.role==='志愿者'"
+                                                @click="run('revoke',{id:x.id},'已移出志愿者名单')"
+                                            >
+                                                移出志愿者
+                                            </button>
+                                        </template>
+                                        <button
+                                            v-if="['apply','join'].includes(x.kind)&&x.status==='待审核'"
+                                            @click="open('review',x)"
+                                        >
+                                            审核
+                                        </button>
+                                        <button
+                                            v-if="x.kind==='apply'&&x.status==='已通过'"
+                                            @click="state(x,'已完成')"
+                                        >
+                                            确认已领养
+                                        </button>
+                                        <button
+                                            v-if="x.kind==='rescue'&&x.status!=='已救助'"
+                                            @click="open('assign',x)"
+                                        >
+                                            分配志愿者
+                                        </button>
+                                        <button
+                                            v-if="x.kind==='intake'"
+                                            @click="open('pet',x)"
+                                        >
+                                            建立档案
+                                        </button>
+                                        <template v-if="x.kind==='story'">
+                                            <button @click="open('storyEdit',x,true)">编辑正文</button>
+                                            <button
+                                                v-for="s in ['已发布','已精选','已驳回'].filter(v=>v!==x.status)"
+                                                @click="state(x,s)"
+                                            >
+                                                {{s.slice(1)}}
+                                            </button>
+                                        </template>
+                                        <button
+                                            v-if="x.kind==='donate'&&x.status==='待接收'"
+                                            @click="state(x,'已接收')"
+                                        >
+                                            确认接收
+                                        </button>
+                                        <template v-if="x.kind==='msg'">
+                                            <button @click="open('reply',x)">回复</button>
+                                        </template>
+                                    </template>
+                                    <template v-else-if="mode==='志愿者'">
+                                        <button
+                                            v-if="x.kind==='rescue'&&x.status==='待救助'"
+                                            @click="run('assign',{id:x.id,worker:me},'接单成功，请查看我的任务')"
+                                        >
+                                            接取任务
+                                        </button>
+                                        <button
+                                            v-if="x.kind==='apply'"
+                                            @click="open('visit',x)"
+                                        >
+                                            填写回访
+                                        </button>
+                                    </template>
+                                    <button
+                                        v-if="page!=='个人中心'&&x.kind==='rescue'&&x.status==='救助中'&&(admin||me===x.worker)"
+                                        @click="open('progress',x)"
+                                    >
+                                        更新进度
+                                    </button>
+                                    <button
+                                        v-if="page!=='个人中心'&&x.kind==='rescue'&&x.status==='已救助'&&!x.intake"
+                                        @click="open('intake',x)"
+                                    >
+                                        登记动物
+                                    </button>
+                                </div>
+                            </div>
+                            <div
+                                class="empty"
+                                v-if="!shown.length"
+                            >
+                                暂无记录
+                            </div>
+                        </section>
+                        <div
+                            class="pager"
+                            v-if="tabs.length&&!['领养中心','救助中心','爱心故事'].includes(page)&&page!=='领养指南'"
+                        >
+                            共 {{list.length}} 条
+                            <button
+                                :disabled="num<=1"
+                                @click="num--"
+                            >
+                                ‹
+                            </button>
+                            {{num}} / {{Math.ceil(list.length/size)||1}}
+                            <button
+                                :disabled="num*size>=list.length"
+                                @click="num++"
+                            >
+                                ›
+                            </button>
+                        </div>
+                        <section
+                            class="block warm-chat"
+                            v-if="page==='领养中心'"
+                        >
+                            <h3>领养交流</h3>
+                            <button
+                                class="mini"
+                                v-for="x in all('msg').filter(y=>y.title==='领养咨询'&&by(y.ref)).slice(0,3)"
+                                @click="view(by(x.ref))"
+                            >
+                                <img class="discussion-avatar" :src="avatarUrl(x.owner)" alt="" /> <span>{{nickname(x.owner)}} · {{by(x.ref).title}}　{{x.body}}</span>
+                            </button>
+                            <button
+                                class="link"
+                                @click="go('爱心故事','','领养日记')"
+                            >
+                                看看领养日记　›
+                            </button>
+                        </section>
+                    </template>
+                </main>
+                <div
+                    class="veil"
+                    v-if="modal && modal!=='join'"
+                    @click.self="modal=''"
+                >
+                    <section
+                        class="box dialog" :data-editor="modal"
+                        :class="{sheet:['apply','rescue','progress','visit','intake'].includes(modal)}"
+                    >
+                        <div
+                            v-if="['apply','rescue','progress','visit','intake'].includes(modal)"
+                            class="sheetphoto"
+                        >
+                            <img :src="modal==='rescue'?img(f.pics[0]||12):photo(ctx)" />
+                            <h2>
+                                {{modal==='rescue'?'发布须知':modal==='visit'?by(ctx.ref)?.title:ctx.title}}
+                            </h2>
+                            <template v-if="modal==='apply'">
+                                <p>{{ctx.breed}} · {{ctx.sex}} · {{ctx.age}} · {{ctx.fixed}}</p>
+                                ⌂　{{ctx.station}}
+                                <hr />
+                                <h3>领养要求</h3>
+                                <ul>
+                                    <li>有稳定的住所和收入</li>
+                                    <li>{{ctx.need}}</li>
+                                    <li>愿意配合定期回访</li>
+                                </ul>
+                            </template>
+                            <p v-else-if="modal==='rescue'">
+                                上传清晰的现场照片，填写发现时间、地点和动物现状。
+                            </p>
+                            <p v-else>{{ctx.place||ctx.title}}　{{ctx.phone}}</p>
+                        </div>
+                        <div>
+                            <div class="line">
+                                <h2>{{formTitle}}</h2>
+                                <button @click="modal=''">✕</button>
+                            </div>
+                            <div
+                                class="mini"
+                                v-if="ctx&&['apply','review','progress','visit','assign','intake','reply','detail'].includes(modal)"
+                            >
+                                <img
+                                    v-if="ctx.pics?.length||ctx.kind==='apply'"
+                                    :src="photo(ctx)"
+                                />
+                                {{name(ctx)}}　{{ctx.status}}
+                            </div>
+                            <template v-if="['review','reply','detail'].includes(modal)">
+                                <p v-if="ctx.ref&&by(ctx.ref)">关联记录　{{name(by(ctx.ref))}}</p>
+                                <dl>
+                                    <template v-if="ctx.kind==='join' && ctx.years">
+                                        <dt>年龄</dt><dd>{{ctx.years}} 岁</dd>
+                                        <dt>服务内容</dt><dd>{{ctx.services}}</dd>
+                                        <dt>志愿承诺</dt><dd>{{ctx.agree?'已确认':'未确认'}}</dd>
+                                    </template>
+                                    <template v-for="pair in dataPairs(ctx)">
+                                        <dt>{{pair[0]}}</dt>
+                                        <dd>{{pair[1]}}</dd>
+                                    </template>
+                                </dl>
+                                <p v-for="l in ctx.log">{{l}}</p>
+                                <div class="thumb">
+                                    <img
+                                        v-for="v in ctx.pics"
+                                        :src="img(v)"
+                                        @click="zoom=img(v)"
+                                    />
+                                </div>
+                            </template>
+                            <form
+                                v-if="modal!=='detail'"
+                                @submit.prevent="modal!=='review'&&save()"
+                            >
+                                <small v-if="modal==='rescue'">
+                                    求助标题、公开地点、现场情况和照片将公开显示。详细位置及联系方式仅供本人、管理员和接单志愿者查看。
+                                </small>
+                                <div v-if="modal==='storyEdit'" class="story-editor-tools">
+                                    <strong>{{ctx.title}}</strong>
+                                    <small>仅修改正文，保留原作者、照片和审核状态。</small>
+                                    <label>参考稿（示例）
+                                        <select v-model="storyExample">
+                                            <option value="">请选择参考故事</option>
+                                            <option v-for="draft in storyDrafts" :key="draft.title" :value="draft.title">{{draft.title}}</option>
+                                        </select>
+                                    </label>
+                                    <button class="soft" type="button" :disabled="!storyExample" @click="loadStoryExample">载入参考稿</button>
+                                </div>
+                                <div v-if="modal==='profile'" class="avatar-editor">
+                                    <div class="avatar-preview">
+                                        <img :src="img(f.avatar)" alt="当前头像" />
+                                        <div>
+                                            <strong>公开头像</strong>
+                                            <small>头像和昵称会显示在故事评论里。</small>
+                                        </div>
+                                        <label class="avatar-upload">
+                                            {{avatarBusy?'处理中…':'上传头像'}}
+                                            <input type="file" accept="image/jpeg,image/png,image/webp" :disabled="avatarBusy" @change="selectAvatar" />
+                                        </label>
+                                    </div>
+                                    <div class="avatar-options">
+                                        <button type="button" v-for="(num,index) in avatarOptions" :key="num"
+                                                :aria-label="'选择宠物头像 '+(index+1)" :aria-pressed="f.avatar===num"
+                                                @click="f.avatar=num" :disabled="avatarBusy">
+                                            <img :src="img(num)" alt="" />
+                                        </button>
+                                    </div>
+                                    <div class="profile-form-grid">
+                                        <label>昵称<input v-model.trim="f.title" autocomplete="nickname" required maxlength="120"/></label>
+                                        <label>毛茸茸号<input :value="u.memberNo || '—'" readonly /></label>
+                                        <label>性别
+                                            <select v-model="f.gender">
+                                                <option>保密</option><option>女</option><option>男</option>
+                                            </select>
+                                        </label>
+                                        <label>生日<input type="date" v-model="f.birthday" /></label>
+                                        <label>联系电话<input type="tel" v-model.trim="f.phone" required maxlength="11" /></label>
+                                        <label>所在地区<input v-model.trim="f.area" placeholder="选填" maxlength="120" /></label>
+                                        <label class="profile-form-wide">个人简介
+                                            <textarea v-model="f.bio" rows="2" maxlength="100" placeholder="介绍一下自己和你的毛孩子吧"></textarea>
+                                        </label>
+                                    </div>
+                                    <strong>个人中心背景图</strong>
+                                    <div class="account-backgrounds">
+                                        <button v-for="(cover,index) in coverChoices" type="button" :key="cover"
+                                                :aria-pressed="f.cover===cover" :aria-label="'选择背景图 '+(index+1)" @click="f.cover=cover">
+                                            <img :src="coverImage(cover)" alt="" />
+                                        </button>
+                                    </div>
+                                </div>
+                                <div v-else class="fields">
+                                    <label
+                                        v-for="z in formFields"
+                                        :class="{full:z.large}"
+                                    >
+                                        {{z.label}}
+                                        <select
+                                            v-if="z.key==='worker'"
+                                            v-model="f.worker"
+                                        >
+                                            <option
+                                                v-for="v in personnel"
+                                                :value="v.id"
+                                            >
+                                                {{v.title}} · {{v.area}}
+                                            </option>
+                                        </select>
+                                        <select
+                                            v-else-if="z.options.length"
+                                            :disabled="modal==='post'&&z.key==='cat'"
+                                            v-model="f[z.key]"
+                                        >
+                                            <option v-for="v in z.options">{{v}}</option>
+                                        </select>
+                                        <textarea
+                                            v-else-if="z.large"
+                                            v-model="f[z.key]"
+                                            :rows="['story','storyEdit'].includes(modal)?12:3"
+                                            maxlength="5000"
+                                        ></textarea>
+                                        <input
+                                            v-else
+                                            v-model="f[z.key]"
+                                            :type="modal==='password'?'password':z.key==='found'?'datetime-local':'text'"
+                                            maxlength="120"
+                                        />
+                                    </label>
+                                </div>
+                                <div v-if="photoForm">
+                                    <small>照片 · 第一张作为封面，点击缩略图移除</small>
+                                    <div class="thumb">
+                                        <img
+                                            v-for="(v,i) in f.pics"
+                                            :src="img(v)"
+                                            @click="f.pics.splice(i,1)"
+                                        />
+                                    </div>
+                                    <input
+                                        type="file"
+                                        multiple
+                                        accept="image/*"
+                                        @change="upload"
+                                    />
+                                </div>
+                                <label v-if="modal==='apply'">
+                                    <input
+                                        type="checkbox"
+                                        v-model="agree"
+                                    />
+                                    我已阅读领养要求，承诺长期照顾它并配合回访。
+                                </label>
+                                <div
+                                    class="line"
+                                    v-if="modal==='review'"
+                                >
+                                    <button
+                                        class="soft"
+                                        type="button"
+                                        @click="save('已驳回')"
+                                    >
+                                        驳回
+                                    </button>
+                                    <button
+                                        class="primary"
+                                        type="button"
+                                        @click="save('已通过')"
+                                    >
+                                        通过
+                                    </button>
+                                </div>
+                                <div
+                                    v-else
+                                    class="line"
+                                >
+                                    <button
+                                        type="button"
+                                        class="soft"
+                                        @click="modal=''"
+                                    >
+                                        取消
+                                    </button>
+                                    <button
+                                        class="primary"
+                                        :disabled="busy"
+                                    >
+                                        {{modal==='profile'?'保存资料':modal==='apply'?'提交领养申请':modal==='rescue'?'发布求助':'确认提交'}}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </section>
+                </div>
+                <div
+                    class="veil"
+                    v-if="zoom"
+                    @click="zoom=''"
+                >
+                    <img :src="zoom" />
+                </div>
+                <div
+                    class="toast"
+                    v-if="toast"
+                >
+                    {{toast}}
+                </div>
+            </div>
+        </div>
+        <div id="renderError" hidden style="position:fixed;top:10px;left:5%;width:90%;z-index:999999;background:#fff4dd;color:#542612;padding:12px"></div>
+<script src="app.js?v=work56" onerror="document.getElementById('renderError').hidden=false;document.getElementById('renderError').textContent='app.js 未加载，请检查文件名及位置'"></script>
+<div style="position:fixed;bottom:9px;right:10px;z-index:9999999;background:#492b1def;color:white;padding:6px 10px;border-radius:20px;font:13px sans-serif">静态演示 · 请勿填写真实资料 <select aria-label="切换身份" style="display:inline;width:auto;color:#472918;background:#fff3e6;padding:3px;border-radius:12px;font:13px sans-serif" id="demoRole"><option value="u">用户端</option><option value="v">志愿者端</option><option value="a">管理员端</option></select></div><script>const roleMenu=document.getElementById('demoRole');roleMenu.value=['#v','#a'].includes(location.hash)?location.hash.slice(1):'u';roleMenu.onchange=()=>location.hash=roleMenu.value;onhashchange=()=>location.reload()</script></body></html>
